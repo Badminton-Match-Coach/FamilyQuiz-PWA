@@ -118,6 +118,7 @@ import {
   mergeParticipantAnswers,
   unwrapRedirectUrl
 } from './utils/answerSharing';
+import { AppNavSnapshot, useBrowserHistoryNavigation } from './hooks/useBrowserHistoryNavigation';
 
 const STORAGE_KEY_ANSWERS = 'quiz_pwa_answers';
 const STORAGE_KEY_PARTICIPANTS = 'quiz_pwa_participants';
@@ -2939,7 +2940,7 @@ ${exampleJson}`;
             await handleImportParticipantAnswers(answerPayload);
             if (window.history && window.history.replaceState) {
               const cleanUrl = window.location.origin + window.location.pathname;
-              window.history.replaceState(null, '', cleanUrl);
+              window.history.replaceState(window.history.state, '', cleanUrl);
             }
             return true;
           } catch (e) {
@@ -2998,7 +2999,7 @@ ${exampleJson}`;
           await loadLibraryQuiz(targetQuizFile, true, effectiveCatalog);
           if (window.history && window.history.replaceState) {
             const cleanUrl = window.location.origin + window.location.pathname;
-            window.history.replaceState(null, '', cleanUrl);
+            window.history.replaceState(window.history.state, '', cleanUrl);
           }
           return true;
         }
@@ -3041,7 +3042,7 @@ ${exampleJson}`;
             // Clean the URL to avoid reloading on refresh while keeping clean UX
             if (window.history && window.history.replaceState) {
               const cleanUrl = window.location.origin + window.location.pathname;
-              window.history.replaceState(null, '', cleanUrl);
+              window.history.replaceState(window.history.state, '', cleanUrl);
             }
             return true;
           }
@@ -3780,6 +3781,95 @@ ${exampleJson}`;
     const totalPossibleAnswers = participants.length * totalQuestions;
     return (answers.length / totalPossibleAnswers) * 100;
   };
+
+  const currentNavSnapshot: AppNavSnapshot = {
+    view,
+    selectedQuestionIndex,
+    selectedParticipantId,
+    viewingParticipantId,
+    configTab: (view === 'config' || showConfigInput) ? configTab : null,
+    fullScreenEditingQuestionId,
+    showConfigInput,
+    showAnswerImportModal,
+    zoomedImageUrl,
+    showHowItWorks,
+    showRouteGeoTagModal,
+    showUrlHelpModal,
+    showApiKeyInput,
+    showBackupChoiceModal,
+    showSettingsHelp,
+    showResetConfirm,
+    showClearConfirm,
+    showCreateNewQuizConfirm,
+    showCreateQuestionModal,
+    showBulkDeleteConfirm,
+    hasLoadConfirm: Boolean(showLoadConfirm),
+    hasParticipantToDelete: Boolean(participantToDelete),
+    hasDbConfirmation: Boolean(dbConfirmation),
+    hasCustomAlert: customAlert.isOpen,
+    isLanguageMenuOpen,
+  };
+
+  useBrowserHistoryNavigation(currentNavSnapshot, (snapshot) => {
+    setView(snapshot.view);
+
+    const validQuestionIndex =
+      snapshot.selectedQuestionIndex !== null &&
+      snapshot.selectedQuestionIndex >= 0 &&
+      snapshot.selectedQuestionIndex < totalQuestions
+        ? snapshot.selectedQuestionIndex
+        : null;
+    setSelectedQuestionIndex(validQuestionIndex);
+
+    const validSelectedPartId =
+      snapshot.selectedParticipantId &&
+      participants.some((p) => p.id === snapshot.selectedParticipantId)
+        ? snapshot.selectedParticipantId
+        : null;
+    setSelectedParticipantId(validSelectedPartId);
+
+    const validViewingPartId =
+      snapshot.viewingParticipantId &&
+      participants.some((p) => p.id === snapshot.viewingParticipantId)
+        ? snapshot.viewingParticipantId
+        : null;
+    setViewingParticipantId(validViewingPartId);
+
+    if (snapshot.configTab) {
+      setConfigTab(snapshot.configTab);
+    }
+
+    const validEditingQuestionId =
+      snapshot.fullScreenEditingQuestionId &&
+      (quizConfig.barnQuestions.some((q) => q.id === snapshot.fullScreenEditingQuestionId) ||
+        quizConfig.vuxenQuestions.some((q) => q.id === snapshot.fullScreenEditingQuestionId))
+        ? snapshot.fullScreenEditingQuestionId
+        : null;
+    setFullScreenEditingQuestionId(validEditingQuestionId);
+
+    setShowConfigInput(snapshot.showConfigInput);
+    setShowAnswerImportModal(snapshot.showAnswerImportModal);
+    setZoomedImageUrl(snapshot.zoomedImageUrl);
+    setShowHowItWorks(snapshot.showHowItWorks);
+    setShowRouteGeoTagModal(snapshot.showRouteGeoTagModal);
+    setShowUrlHelpModal(snapshot.showUrlHelpModal);
+    setShowApiKeyInput(snapshot.showApiKeyInput);
+    setShowBackupChoiceModal(snapshot.showBackupChoiceModal);
+    setShowSettingsHelp(snapshot.showSettingsHelp);
+    setShowResetConfirm(snapshot.showResetConfirm);
+    setShowClearConfirm(snapshot.showClearConfirm);
+    setShowCreateNewQuizConfirm(snapshot.showCreateNewQuizConfirm);
+    setShowCreateQuestionModal(snapshot.showCreateQuestionModal);
+    setShowBulkDeleteConfirm(snapshot.showBulkDeleteConfirm);
+    setIsLanguageMenuOpen(snapshot.isLanguageMenuOpen);
+
+    if (!snapshot.hasLoadConfirm) setShowLoadConfirm(null);
+    if (!snapshot.hasParticipantToDelete) setParticipantToDelete(null);
+    if (!snapshot.hasDbConfirmation) setDbConfirmation(null);
+    if (!snapshot.hasCustomAlert) {
+      setCustomAlert((prev) => (prev.isOpen ? { ...prev, isOpen: false } : prev));
+    }
+  });
   const languageMenuPortal = isLanguageMenuOpen && typeof document !== 'undefined'
     ? createPortal(
         <AnimatePresence>
@@ -4038,6 +4128,9 @@ ${exampleJson}`;
               editingQuestionsCategory={editingQuestionsCategory}
               setEditingQuestionsCategory={setEditingQuestionsCategory}
               setShowCreateQuestionModal={setShowCreateQuestionModal}
+              showCreateQuestionModal={showCreateQuestionModal}
+              showBulkDeleteConfirm={showBulkDeleteConfirm}
+              setShowBulkDeleteConfirm={setShowBulkDeleteConfirm}
               showRouteGeoTagModal={showRouteGeoTagModal}
               setShowRouteGeoTagModal={setShowRouteGeoTagModal}
               setFullScreenEditingQuestionId={setFullScreenEditingQuestionId}

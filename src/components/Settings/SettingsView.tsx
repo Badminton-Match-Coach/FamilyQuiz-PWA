@@ -40,6 +40,9 @@ export interface SettingsViewProps {
   editingQuestionsCategory: UserType;
   setEditingQuestionsCategory: (c: UserType) => void;
   setShowCreateQuestionModal: (type: UserType | 'båda' | null) => void;
+  showCreateQuestionModal?: UserType | 'båda' | null;
+  showBulkDeleteConfirm?: boolean;
+  setShowBulkDeleteConfirm?: (show: boolean) => void;
   showRouteGeoTagModal: boolean;
   setShowRouteGeoTagModal: (show: boolean) => void;
   setFullScreenEditingQuestionId: (id: string | null) => void;
@@ -151,6 +154,9 @@ export const SettingsView = React.memo<SettingsViewProps>(({
   editingQuestionsCategory,
   setEditingQuestionsCategory,
   setShowCreateQuestionModal,
+  showCreateQuestionModal,
+  showBulkDeleteConfirm,
+  setShowBulkDeleteConfirm,
   showRouteGeoTagModal,
   setShowRouteGeoTagModal,
   setFullScreenEditingQuestionId,
@@ -406,6 +412,9 @@ export const SettingsView = React.memo<SettingsViewProps>(({
               editingQuestionsCategory={editingQuestionsCategory}
               setEditingQuestionsCategory={setEditingQuestionsCategory}
               setShowCreateQuestionModal={setShowCreateQuestionModal}
+              showCreateQuestionModal={showCreateQuestionModal}
+              showBulkDeleteConfirm={showBulkDeleteConfirm}
+              setShowBulkDeleteConfirm={setShowBulkDeleteConfirm}
               setShowRouteGeoTagModal={setShowRouteGeoTagModal}
               setFullScreenEditingQuestionId={setFullScreenEditingQuestionId}
               handleDuplicateQuestion={handleDuplicateQuestion}

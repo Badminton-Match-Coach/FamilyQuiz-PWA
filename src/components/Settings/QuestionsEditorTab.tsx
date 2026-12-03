@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Plus,
   MapPin,
@@ -42,6 +42,9 @@ export interface QuestionsEditorTabProps {
   editingQuestionsCategory: UserType;
   setEditingQuestionsCategory: (c: UserType) => void;
   setShowCreateQuestionModal: (type: UserType | 'båda' | null) => void;
+  showCreateQuestionModal?: UserType | 'båda' | null;
+  showBulkDeleteConfirm?: boolean;
+  setShowBulkDeleteConfirm?: (show: boolean) => void;
   setShowRouteGeoTagModal: (show: boolean) => void;
   setFullScreenEditingQuestionId: (id: string | null) => void;
   handleDuplicateQuestion?: (category: UserType, index: number) => void;
@@ -59,6 +62,9 @@ export const QuestionsEditorTab: React.FC<QuestionsEditorTabProps> = ({
   editingQuestionsCategory,
   setEditingQuestionsCategory,
   setShowCreateQuestionModal,
+  showCreateQuestionModal,
+  showBulkDeleteConfirm: showBulkDeleteConfirmProp,
+  setShowBulkDeleteConfirm: setShowBulkDeleteConfirmProp,
   setShowRouteGeoTagModal,
   setFullScreenEditingQuestionId,
   handleDuplicateQuestion,
@@ -70,7 +76,9 @@ export const QuestionsEditorTab: React.FC<QuestionsEditorTabProps> = ({
   handleBatchTranslateQuiz = async () => {}
 }) => {
   const [questionSearch, setQuestionSearch] = useState('');
-  const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
+  const [localShowBulkDeleteConfirm, setLocalShowBulkDeleteConfirm] = useState(false);
+  const showBulkDeleteConfirm = showBulkDeleteConfirmProp !== undefined ? showBulkDeleteConfirmProp : localShowBulkDeleteConfirm;
+  const setShowBulkDeleteConfirm = setShowBulkDeleteConfirmProp || setLocalShowBulkDeleteConfirm;
 
   const handleAddNewQuestion = (type: QuestionType = 'options', targetCategory?: UserType) => {
     const category = targetCategory || createModalCategory || editingQuestionsCategory;
@@ -203,6 +211,12 @@ export const QuestionsEditorTab: React.FC<QuestionsEditorTabProps> = ({
   const [dropIndicatorPosition, setDropIndicatorPosition] = useState<'before' | 'after' | null>(null);
   const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>([]);
   const [createModalCategory, setCreateModalCategory] = useState<UserType | null>(null);
+
+  useEffect(() => {
+    if (showCreateQuestionModal === null && createModalCategory !== null) {
+      setCreateModalCategory(null);
+    }
+  }, [showCreateQuestionModal, createModalCategory]);
 
   const getQuestionGroups = (category: UserType) => {
     const questions = category === 'barn' ? quizConfig.barnQuestions : quizConfig.vuxenQuestions;
